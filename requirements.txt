@@ -84,7 +84,7 @@ idna==3.20
     #   requests
 iniconfig==2.3.1
     # via pytest
-jsonschema-rs==0.61.2
+jsonschema-rs==0.63.2
     # via schemathesis
 license-expression==30.4.4
     # via cyclonedx-python-lib
@@ -166,7 +166,7 @@ rich==15.0.0
     #   schemathesis
 ruff==0.17.6
     # via -r requirements.in
-schemathesis==4.33.4
+schemathesis==4.34.2
     # via -r requirements.in
 sortedcontainers==2.4.0
     # via
