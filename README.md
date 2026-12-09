@@ -66,6 +66,9 @@ Useful local endpoints:
 
 In Codespaces, open forwarded port 8000 and keep the development port private. The `--no-access-log` option prevents duplicate Uvicorn access messages; the application writes its own structured request summaries.
 
+Leave the server running in this terminal. Open a second
+Codespaces terminal to send the example request below.
+
 ### Example Request
 
 Create an assignment:
@@ -117,7 +120,11 @@ make check
 
 `make check` runs Ruff linting and formatting checks, pytest with coverage, and `pip-audit`. The required total coverage threshold is 85%; `app/rules.py` is covered at 100%.
 
-**Latest verified local run (November 22, 2026): 52 passed, 1 expected failure (XFAIL), 99.37% overall coverage, and no known dependency vulnerabilities.** The XFAIL is a deliberately reproducible concurrent-update problem, not an unexpected CI failure.
+
+**Latest verified fresh Codespace run (December 7, 2026): 52 tests passed, 2 expected failures (XFAIL), 99.37% overall coverage, and no known dependency vulnerabilities.**
+
+The two strict expected failures document the concurrent-update issue from Lab 5 and the missing authorization protection identified in Lab 7. Both tests demonstrate known safety gaps without causing CI to fail unexpectedly.
+
 
 Other useful commands:
 
@@ -236,13 +243,50 @@ The test is marked `XFAIL` to document the known limitation without disguising i
 
 See [docs/postmortem.md](docs/postmortem.md) for the test-only incident, timeline, impact, detection, and action items.
 
-### Operational Limits
 
-- In-memory assignment data is lost on service restart or redeploy.
-- There is no authentication, authorization, or rate limiting in this course version. Operational metrics are publicly accessible; this is a known course-project limitation, not a production-ready deployment.
-- Request summaries intentionally omit raw paths and user information. Server exception tracebacks may still require review for sensitive information before production use.
-- The service currently has no persistent metrics storage or multi-instance aggregation, so counters reset after a restart.
-- Concurrent updates are not protected by locking or optimistic concurrency control.
+### Known Limits
+
+The following limitations are accepted for this course
+demonstration. They are not considered safe for an
+application storing real student information.
+
+- **H1 — Concurrent updates:** Simultaneous PATCH requests
+  can overwrite each other's changes. This is reproduced
+  in `tests/test_concurrency.py`.
+
+- **H2 — Data persistence:** Assignments are stored in
+  memory and disappear whenever the application restarts.
+
+- **H3 — Authorization and privacy:** There is no
+  authentication or ownership verification. An
+  unauthenticated client can read or modify assignments.
+  Unauthorized updates are reproduced in
+  `tests/test_lab7_safety.py`, while public read access
+  is visible in `app/routers/assignments.py`.
+
+- **H5 — Deadline accuracy:** The API validates deadline
+  formats and timezone information but cannot verify
+  whether a deadline matches the actual course assignment.
+
+- **H7 — Duplicate assignments:** Repeated POST requests
+  can create duplicate records because there is no
+  idempotency-key support.
+
+Additional operational limitations:
+
+- There is no rate limiting.
+- Prometheus metrics are publicly accessible.
+- Metrics reset when the application restarts.
+- Logs intentionally omit request bodies and user details,
+  but exception tracebacks would need additional review
+  before production use.
+
+These risks and the decisions to accept them are
+documented in [docs/hazards.md](docs/hazards.md).
+
+The service uses demonstration data and should not
+be used to store real student records.
+
 
 ## Accessibility Review
 
@@ -323,17 +367,65 @@ The first release deliberately has no database-backed persistence, login system,
 - `.github/dependabot.yml` — Dependency update monitoring.
 - `.devcontainer/` — Codespaces environment.
 - `Dockerfile` — Render deployment configuration.
+- `docs/hazards.md` — Lab 7 hazard analysis, safety requirements, risk ranking, AI review, and test evidence.
+- `docs/final-report.md` — Final project report, fresh-clone verification, and safety case.
+- `tests/test_lab7_safety.py` — Strict XFAIL test demonstrating unauthorized assignment updates.
+
 
 ## Help Received
 
-I used course handouts, lecture material, and the professor's Reserve Rooms reference implementation to understand the expected API, testing, CI, and observability approach.
+I used the course handouts, weekly slides, and the
+Reserve Rooms reference implementation throughout
+the semester.
 
-ChatGPT helped interpret the instructions, draft API and test code, troubleshoot linting and error handling, design the Lab 4/5 observability features, and prepare documentation. I made the changes in Codespaces, ran checks, reviewed the results, and verified the deployed API and Render logs.
+These resources helped me understand the expected
+API structure, testing requirements, deployment
+process, and safety analysis.
+
+I also used ChatGPT to help understand instructions,
+develop and troubleshoot code, write tests, and
+prepare documentation.
+
+I worked through the implementation in GitHub
+Codespaces, ran the automated checks, inspected
+the results, and tested the deployed application.
+
+For the final project, I also created a completely
+new Codespace to verify that someone else could
+follow the README and run the service.
 
 ## AI Tools Used
 
-I used ChatGPT during Labs 1–5. For Labs 1 and 2, it helped with Codespaces/Render setup, the API design, OpenAPI specification, Spectral/Prism commands, and documentation. For Lab 3, it provided substantial assistance drafting Pydantic models, routes, business rules, ProblemDetails handling, tests, and an example client.
+I used ChatGPT throughout Labs 1–5 and Lab 7.
 
-For Lab 4, ChatGPT assisted with Ruff, the Makefile, dependency pinning/auditing, test coverage, and the unexpected-error handler. For Lab 5, it helped draft request-ID middleware, structured logging, Prometheus metrics, observability tests, the concurrency reproduction, SLO documentation, and the postmortem. I validated the implementation using pytest, CI-oriented checks, real Render logs, the 250-request SLO test, and the reversible failed-deployment experiment.
+During the earlier labs, ChatGPT helped with
+FastAPI, OpenAPI, Pydantic validation, error
+handling, testing, and deployment configuration.
 
-The latest verified local result was **52 passed, 1 XFAIL, 99.37% coverage**, and a clean dependency audit. The API was subsequently deployed to Render and its health, metrics, logging, and recovery behavior were checked.
+For Labs 4 and 5, it helped with automated checks,
+logging, health monitoring, metrics, and the
+concurrency test.
+
+For Lab 7, ChatGPT helped organize my hazard
+analysis and served as the required second reviewer.
+
+I accepted its finding about unauthorized read
+access and rejected automatically assuming a
+student's timezone. Both decisions were checked
+against my actual implementation.
+
+ChatGPT also helped prepare the final documentation.
+
+I independently ran the Lab 7 safety test with and
+without its XFAIL marker, verified the test failure,
+and completed the fresh Codespace checks.
+
+Final verification:
+- 52 tests passed
+- 2 expected failures
+- 99.37% code coverage
+- No known dependency vulnerabilities
+
+I am responsible for the submitted implementation,
+testing results, documentation, and risk decisions.
+
