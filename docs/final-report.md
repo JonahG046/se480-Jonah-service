@@ -123,18 +123,42 @@ automatically mean the service is safe for real
 users. Lab 7 made me look more closely at who
 could be affected by the decisions I made.
 
+
 ## 5. Fresh-Clone Verification
 
-**Verification date:** To be completed.
+**Verification date:** December 7, 2026
 
-The following four lines will be updated after
-testing the repository in a completely new
-GitHub Codespace using only the README.
+I created a completely new GitHub Codespace using
+the `feat/lab7-final` branch and followed the
+instructions in my README.
 
-- **What worked:** Pending fresh-clone check.
-- **What I had to guess:** Pending fresh-clone check.
-- **What failed:** Pending fresh-clone check.
-- **Fix I made:** Pending fresh-clone check.
+- **What worked:** Dependencies installed successfully.
+  `make test` returned 52 passed and 2 expected
+  failures. `make check` passed with 99.37% coverage
+  and no known dependency vulnerabilities. FastAPI
+  started successfully, the example POST returned
+  HTTP 201 Created, and the deployed `/health`
+  endpoint returned `status: "ok"`.
+
+- **What I had to guess:** The README did not
+  explicitly explain that I needed a second terminal
+  to send requests while the FastAPI server was running.
+
+- **What failed:** Nothing failed during the fresh
+  Codespace verification. Both expected test failures
+  were already documented.
+
+- **Fix I made:** I updated the README to explain
+  that the server should remain running in one
+  terminal while requests are sent from another.
+
+The deployed health check also returned a valid
+startup time, uptime, and commit identifier.
+
+This confirmed that someone using a new Codespace
+could run and test the service using the repository's
+documented instructions.
+
 
 ## 6. Safety Case — H3: Unauthorized Assignment Changes
 
